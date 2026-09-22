@@ -1,5 +1,3 @@
-from collections.abc import Mapping
-import concurrent.futures
 import contextlib
 import ctypes
 import functools
@@ -7,21 +5,15 @@ import logging
 import os
 import subprocess
 import sys
-import threading
-from typing import Any
-from typing import BinaryIO
-from typing import Literal
-from typing import override
-from typing import Required
-from typing import TypedDict
 import urllib.parse
-import warnings
+from collections.abc import Mapping, Sequence
+from typing import Any, BinaryIO, Literal, Never, Required, TypedDict, override
 
+import mqdm  # pyright: ignore[reportMissingTypeStubs]
 import pooch.typing  # pyright: ignore[reportMissingTypeStubs]
 import pydantic_settings
 import pylnk3  # pyright: ignore[reportMissingTypeStubs]
 import rich.logging
-import tqdm.rich
 
 _BIN = os.path.abspath(os.path.join(__file__, '../bin'))
 
@@ -75,24 +67,14 @@ class _Main(pydantic_settings.BaseSettings):
         _main(**getattr(_Settings(), self.platform.replace('-', '_')))
 
 
-def _main(files: list[_File] = []):
-    with concurrent.futures.ThreadPoolExecutor() as pool:
-        with _lock, warnings.catch_warnings(
-            action='ignore',
-            category=tqdm.TqdmExperimentalWarning,
-        ):
-            prog = tqdm.rich.tqdm(
-                concurrent.futures.as_completed([
-                    pool.submit(_retrieve, **kw) for kw in files
-                ]),
-                desc='bootstrapping',
-                total=len(files),
-                unit='file',
-            )
-        with prog:
-            for fut in prog:
-                if e := fut.exception():
-                    _logger.error('', exc_info=e)
+def _main(files: Sequence[_File] = ()):
+    mqdm.pool(
+        _retrieve,
+        [mqdm.args(**kw) for kw in files],
+        desc='bootstrapping',
+        pool_mode='thread',
+        on_error='skip',
+    )
 
 
 class _PlatformSettings(TypedDict, total=False):
@@ -101,18 +83,17 @@ class _PlatformSettings(TypedDict, total=False):
 
 class _ProgressBar(Any):
     def __init__(self, output_file: BinaryIO, desc: str):
-        self._desc = desc
+        self._impl = mqdm.mqdm[Never](desc=desc, bytes=True)
         self._output_file = output_file
 
     def close(self):
-        if hasattr(self, '_impl'):
-            self._impl.close()
+        self._impl.close()
 
     def reset(self):
-        self._impl.n = 0
+        self._impl.set(completed=0)
 
     def update(self, n: int, /):
-        self._impl.update(n)
+        self._impl.advance(n)
 
     @property
     def total(self):
@@ -122,16 +103,7 @@ class _ProgressBar(Any):
     def total(self, value: int):
         if self._output_file.seekable():
             self._output_file.truncate(self._output_file.tell() + value)
-        with _lock, warnings.catch_warnings(
-            action='ignore',
-            category=tqdm.TqdmExperimentalWarning,
-        ):
-            self._impl = tqdm.rich.tqdm(
-                desc=self._desc,
-                total=value,
-                unit='B',
-                unit_scale=True,
-            )
+        self._impl.set(total=value)
 
 
 def _retrieve(
@@ -228,7 +200,6 @@ def _setup_logging():
     logging.captureWarnings(True)
 
 
-_lock = threading.Lock()
 _logger = logging.getLogger(__name__)
 
 if __name__ == '__main__':

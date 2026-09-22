@@ -21,8 +21,8 @@ rich = '>=14.2.0'
 colorama = '*'
 
 [tool.pixi.pypi-dependencies]
+mqdm = '>=2.0.0'
 pylnk3 = '*'
-tqdm = { git = 'https://github.com/klamike/tqdm', branch = 'mk/update_tqdmrich' }
 
 [tool.pixi.tasks]
 bootstrap = 'python bootstrapper.py {{ pixi.platform }}'
