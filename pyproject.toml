@@ -28,12 +28,6 @@ pylnk3 = '*'
 bootstrap = 'python bootstrapper.py {{ pixi.platform }}'
 
 [[tool.bootstrapper.win-64.files]]
-# update = 'https://api.github.com/repos/Chuyu-Team/Dism-Multi-language/releases/latest'
-url = 'https://mirrors.sdu.edu.cn/github-release/Chuyu-Team_Dism-Multi-language/v10.1.1002.2/Dism++10.1.1002.1B.zip'
-exposed = { 'Dism++' = 'Dism++x64.exe' }
-lnk = true
-
-[[tool.bootstrapper.win-64.files]]
 # update = 'https://packages.msys2.org/packages/mingw-w64-ucrt-x86_64-dnscrypt-proxy'
 url = 'https://mirror.nju.edu.cn/msys2/mingw/ucrt64/mingw-w64-ucrt-x86_64-dnscrypt-proxy-2.1.18-1-any.pkg.tar.zst'
 known-hash = '6a555691d90864a7c31c9a48d24e61d34e1c633bfe1ab4b6f2b532b331318e40'
