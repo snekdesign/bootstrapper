@@ -29,8 +29,8 @@ bootstrap = 'python bootstrapper.py {{ pixi.platform }}'
 
 [[tool.bootstrapper.win-64.files]]
 # update = 'https://packages.msys2.org/packages/mingw-w64-ucrt-x86_64-dnscrypt-proxy'
-url = 'https://mirror.nju.edu.cn/msys2/mingw/ucrt64/mingw-w64-ucrt-x86_64-dnscrypt-proxy-2.1.18-1-any.pkg.tar.zst'
-known-hash = '6a555691d90864a7c31c9a48d24e61d34e1c633bfe1ab4b6f2b532b331318e40'
+url = 'https://mirror.nju.edu.cn/msys2/mingw/ucrt64/mingw-w64-ucrt-x86_64-dnscrypt-proxy-2.1.21-1-any.pkg.tar.zst'
+known-hash = '97d622e22600185f66251f35655d527991618820aaacf5e2d49b7dc839a03677'
 exposed = { dnscrypt-proxy = 'dnscrypt-proxy.exe' }
 
 [[tool.bootstrapper.win-64.files]]
